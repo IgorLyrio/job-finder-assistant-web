@@ -1,0 +1,9 @@
+{
+  "name": "job-finder-web-testes",
+  "private": true,
+  "type": "module",
+  "description": "Testes do Job Finder Assistant (web)",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}

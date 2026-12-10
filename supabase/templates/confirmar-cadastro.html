@@ -1,0 +1,39 @@
+<!--
+  Job Finder Assistant (web) — e-mail de confirmação de cadastro
+  © 2026 Igor Lyrio de Vasconcelos Filho. Todos os direitos reservados.
+
+  Cole este conteúdo em: Supabase → Authentication → Emails → "Confirm signup".
+  Assunto sugerido: Seu código de ativação — Job Finder Assistant
+  {{ .Token }} é o código de 6 dígitos gerado pelo Supabase.
+-->
+<div style="font-family: Segoe UI, Arial, sans-serif; max-width: 520px; margin: 0 auto; color: #1c1b19">
+  <h2 style="font-family: Georgia, serif; margin-bottom: 8px">Ative sua conta</h2>
+
+  <p style="font-size: 15px">
+    Recebemos o seu cadastro no Job Finder Assistant. Para ativar a conta, digite o código
+    abaixo na tela de ativação:
+  </p>
+
+  <p
+    style="
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      background: #f6f2ea;
+      border: 1px solid #ddd5c6;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    "
+  >
+    {{ .Token }}
+  </p>
+
+  <p style="font-size: 14px; color: #5d5a53">
+    O código vale por 1 hora. Se você não pediu este cadastro, ignore este e-mail.
+  </p>
+
+  <p style="font-size: 12px; color: #777; margin-top: 24px">
+    © 2026 Igor Lyrio de Vasconcelos Filho · Job Finder Assistant
+  </p>
+</div>

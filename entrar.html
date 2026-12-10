@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entrar — Job Finder Assistant</title>
+    <meta name="author" content="Igor Lyrio de Vasconcelos Filho" />
+    <link rel="stylesheet" href="css/estilo.css" />
+  </head>
+  <body class="pagina-de-entrada">
+    <div class="faixa-de-direitos" role="note">
+      <strong>© 2026 Igor Lyrio de Vasconcelos Filho</strong> · Todos os direitos
+      reservados
+    </div>
+
+    <main class="caixa-de-entrada">
+      <a class="marca" href="index.html">Job Finder <span>Assistant</span></a>
+
+      <!-- Entrar -->
+      <section class="tela" id="tela-entrar">
+        <h1>Entrar</h1>
+        <form id="formulario-entrar" class="campos" novalidate>
+          <label
+            >E-mail
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label
+            >Senha
+            <input
+              type="password"
+              name="senha"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+          <button type="submit" class="botao">Entrar</button>
+        </form>
+        <p class="links-da-tela">
+          <a href="#" data-tela="cadastrar">Criar conta</a> ·
+          <a href="#" data-tela="recuperar">Esqueci minha senha</a> ·
+          <a href="#" data-tela="ativar">Tenho um código de ativação</a>
+        </p>
+      </section>
+
+      <!-- Criar conta -->
+      <section class="tela" id="tela-cadastrar" hidden>
+        <h1>Criar conta</h1>
+        <p class="ajuda">
+          Depois do cadastro, você recebe um código de 6 dígitos por e-mail para ativar a
+          conta.
+        </p>
+        <form id="formulario-cadastrar" class="campos" novalidate>
+          <label
+            >E-mail
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label
+            >Senha
+            <input
+              type="password"
+              name="senha"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
+          </label>
+          <p class="ajuda" id="dica-da-senha">
+            Pelo menos 8 caracteres, com letras e números.
+          </p>
+          <label
+            >Confirme a senha
+            <input
+              type="password"
+              name="confirmacao"
+              autocomplete="new-password"
+              required
+            />
+          </label>
+          <label class="caixa">
+            <input type="checkbox" name="aceite" value="sim" />
+            Autorizo o uso dos dados do meu perfil para buscar vagas e enviá-las para o
+            meu e-mail.
+          </label>
+          <button type="submit" class="botao">Criar conta</button>
+        </form>
+        <p class="links-da-tela"><a href="#" data-tela="entrar">Já tenho conta</a></p>
+      </section>
+
+      <!-- Ativar conta com código -->
+      <section class="tela" id="tela-ativar" hidden>
+        <h1>Ativar conta</h1>
+        <p class="ajuda">
+          Digite o código de 6 dígitos enviado para o seu e-mail. Confira também a caixa
+          de spam.
+        </p>
+        <form id="formulario-ativar" class="campos" novalidate>
+          <label
+            >E-mail
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label
+            >Código de ativação
+            <input
+              type="text"
+              name="codigo"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              pattern="\d{6}"
+              placeholder="000000"
+              class="campo-codigo"
+              required
+            />
+          </label>
+          <button type="submit" class="botao">Ativar conta</button>
+        </form>
+        <p class="links-da-tela">
+          <button type="button" class="botao-texto" id="reenviar-codigo">
+            Reenviar código
+          </button>
+          ·
+          <a href="#" data-tela="entrar">Voltar</a>
+        </p>
+      </section>
+
+      <!-- Recuperar senha -->
+      <section class="tela" id="tela-recuperar" hidden>
+        <h1>Recuperar senha</h1>
+        <p class="ajuda">Peça o código, confira seu e-mail e defina uma nova senha.</p>
+        <form id="formulario-recuperar" class="campos" novalidate>
+          <label
+            >E-mail
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <button type="button" class="botao secundario" id="pedir-codigo">
+            Enviar código para o e-mail
+          </button>
+          <label
+            >Código recebido
+            <input
+              type="text"
+              name="codigo"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              placeholder="000000"
+              class="campo-codigo"
+              required
+            />
+          </label>
+          <label
+            >Nova senha
+            <input
+              type="password"
+              name="senha"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
+          </label>
+          <button type="submit" class="botao">Salvar nova senha</button>
+        </form>
+        <p class="links-da-tela"><a href="#" data-tela="entrar">Voltar</a></p>
+      </section>
+    </main>
+
+    <script type="module" src="js/entrar.js"></script>
+  </body>
+</html>

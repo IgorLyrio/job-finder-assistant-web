@@ -1,0 +1,837 @@
+/*
+ * Job Finder Assistant (web) — estilos
+ * © 2026 Igor Lyrio de Vasconcelos Filho. Todos os direitos reservados.
+ *
+ * Sumário
+ *   1. Variáveis e base
+ *   2. Elementos comuns (botões, cartões, etiquetas, avisos)
+ *   3. Página inicial
+ *   4. Tela de entrada
+ *   5. Painel (estrutura e menu)
+ *   6. Formulários
+ *   7. Vagas, famílias, candidaturas e planos
+ *   8. Telas pequenas
+ */
+
+/* =========================================================
+   1. Variáveis e base
+   ========================================================= */
+
+:root {
+  --tinta: #1c1b19;
+  --suave: #5d5a53;
+  --papel: #f6f2ea;
+  --cartao: #fffdf8;
+  --linha: #ddd5c6;
+  --destaque: #b4441c;
+  --destaque-claro: #f3dccf;
+  --escuro: #22333b;
+  --sucesso: #2f6b3a;
+  --erro: #a02a1f;
+  --serifada: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sem-serifa:
+    "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--sem-serifa);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--destaque);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serifada);
+  line-height: 1.2;
+}
+
+.largura {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.faixa-de-direitos {
+  background: var(--escuro);
+  color: #f1ece2;
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 7px 16px;
+}
+
+.faixa-de-direitos strong {
+  color: #ffd9c7;
+}
+
+.marca {
+  font-family: var(--serifada);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.marca span {
+  color: var(--destaque);
+}
+
+.sobretitulo {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: var(--destaque);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* =========================================================
+   2. Elementos comuns
+   ========================================================= */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+  font: 600 0.95rem var(--sem-serifa);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao.secundario {
+  background: transparent;
+  color: var(--tinta);
+}
+
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.botao-texto {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--destaque);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.botao-texto.perigo {
+  color: var(--erro);
+}
+
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.cartao.alerta {
+  border-left: 4px solid var(--destaque);
+}
+
+.etiqueta {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+}
+
+.etiqueta.preenchida {
+  background: #e3f0e2;
+  border-color: #b9d6b5;
+  color: var(--sucesso);
+}
+
+.etiqueta.pendente {
+  background: var(--destaque-claro);
+  border-color: #e7b9a2;
+  color: var(--destaque);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.ajuda {
+  color: var(--suave);
+  font-size: 0.88rem;
+  margin: 2px 0 6px;
+}
+
+.ajuda.ok {
+  color: var(--sucesso);
+}
+
+.ajuda .exemplo {
+  display: block;
+  font-style: italic;
+}
+
+.carregando,
+.vazio {
+  color: var(--suave);
+}
+
+.erro {
+  color: var(--erro);
+}
+
+#avisos {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 380px;
+}
+
+.aviso {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--escuro);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  font-size: 0.92rem;
+}
+
+.aviso-sucesso {
+  background: var(--sucesso);
+}
+
+.aviso-erro {
+  background: var(--erro);
+}
+
+/* =========================================================
+   3. Página inicial
+   ========================================================= */
+
+.topo {
+  border-bottom: 1px solid var(--linha);
+}
+
+.topo .largura {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 64px;
+}
+
+.acoes-do-topo {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.acoes-do-topo a:not(.botao) {
+  color: var(--suave);
+  text-decoration: none;
+}
+
+.destaque {
+  padding: 72px 24px 40px;
+}
+
+.destaque h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  max-width: 18ch;
+  margin: 12px 0 16px;
+}
+
+.introducao {
+  font-size: 1.12rem;
+  color: var(--suave);
+  max-width: 62ch;
+}
+
+/* Seções da página inicial (as telas do login têm estilo próprio). */
+main > section:not(.tela) {
+  padding: 48px 24px;
+  border-top: 1px solid var(--linha);
+}
+
+.etapas {
+  list-style: none;
+  padding: 0;
+  counter-reset: etapa;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.etapas li {
+  counter-increment: etapa;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.etapas li::before {
+  content: counter(etapa, decimal-leading-zero);
+  font-family: var(--serifada);
+  font-weight: 700;
+  color: var(--destaque);
+}
+
+.etapas h3 {
+  margin: 6px 0;
+}
+
+.etapas p {
+  margin: 0;
+  color: var(--suave);
+}
+
+.grade-de-regras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.rodape {
+  background: var(--escuro);
+  color: #e8e2d6;
+  padding: 40px 0;
+}
+
+.caixa-de-direitos {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-left: 4px solid #ffb592;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.caixa-de-direitos h3 {
+  margin: 0 0 8px;
+  color: #fff;
+}
+
+.caixa-de-direitos p {
+  margin: 0;
+  color: #d7d0c2;
+  font-size: 0.93rem;
+}
+
+/* =========================================================
+   4. Tela de entrada
+   ========================================================= */
+
+.caixa-de-entrada {
+  max-width: 440px;
+  margin: 48px auto;
+  padding: 32px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+}
+
+.caixa-de-entrada h1 {
+  margin: 18px 0 6px;
+}
+
+.links-da-tela {
+  font-size: 0.9rem;
+  margin-top: 18px;
+}
+
+.campo-codigo {
+  font-size: 1.6rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+/* =========================================================
+   5. Painel (estrutura e menu)
+   ========================================================= */
+
+.estrutura-do-painel {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: calc(100vh - 80px);
+}
+
+.menu-lateral {
+  border-right: 1px solid var(--linha);
+  padding: 24px 18px;
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.usuario {
+  color: var(--suave);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.menu-de-passos {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-de-passos a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--suave);
+  text-decoration: none;
+}
+
+.menu-de-passos a.ativo {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.menu-de-passos .numero {
+  font-family: var(--serifada);
+  font-weight: 700;
+  color: var(--destaque);
+}
+
+.conteudo {
+  padding: 28px 36px 48px;
+  max-width: 920px;
+  outline: none;
+}
+
+.cabecalho-do-passo h1 {
+  margin: 4px 0 10px;
+  font-size: 2rem;
+}
+
+.pergunta-guia {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--destaque);
+  background: var(--cartao);
+  font-family: var(--serifada);
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+.instrucoes {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 24px;
+}
+
+.instrucoes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.instrucoes ul {
+  margin: 8px 0 4px;
+  padding-left: 20px;
+  color: var(--suave);
+}
+
+.rodape-do-painel {
+  border-top: 1px solid var(--linha);
+  padding: 14px 24px;
+  font-size: 0.82rem;
+  color: var(--suave);
+  text-align: center;
+}
+
+/* =========================================================
+   6. Formulários
+   ========================================================= */
+
+.campos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.campo label,
+.campos > label {
+  font-weight: 600;
+  display: block;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--tinta);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--destaque);
+  outline-offset: 1px;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  width: auto;
+}
+
+.caixa {
+  display: flex !important;
+  gap: 8px;
+  align-items: center;
+  font-weight: 400 !important;
+}
+
+.grupo-de-caixas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.faixa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.faixa input {
+  flex: 1;
+}
+
+.obrigatorio {
+  color: var(--destaque);
+}
+
+.campo.com-erro input,
+.campo.com-erro textarea,
+.campo.com-erro .grupo-de-caixas {
+  outline: 2px solid var(--erro);
+  border-radius: 8px;
+}
+
+.rotulo-repetidor {
+  font-weight: 600;
+  margin: 0;
+}
+
+.item-repetidor {
+  border: 1px dashed var(--linha);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 0 0 12px;
+}
+
+.item-repetidor legend {
+  font-weight: 600;
+  color: var(--destaque);
+  padding: 0 6px;
+}
+
+.item-repetidor .item-repetidor {
+  background: var(--papel);
+}
+
+.resumo-do-perfil {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+}
+
+.barra {
+  appearance: none;
+  display: block;
+  height: 8px;
+  width: min(360px, 100%);
+  margin: 8px 0;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--papel);
+}
+
+.barra::-webkit-progress-bar {
+  background: var(--papel);
+}
+
+.barra::-webkit-progress-value {
+  background: var(--destaque);
+}
+
+.barra::-moz-progress-bar {
+  background: var(--destaque);
+}
+
+.secao-do-perfil {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  padding: 4px 20px;
+}
+
+.secao-do-perfil[open] {
+  padding-bottom: 20px;
+}
+
+.secao-do-perfil summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  list-style: none;
+}
+
+.numero-da-secao {
+  font-family: var(--serifada);
+  font-weight: 700;
+  color: var(--destaque);
+  min-width: 1.6em;
+}
+
+.titulo-da-secao {
+  font-weight: 600;
+  flex: 1;
+}
+
+.descricao-da-secao {
+  color: var(--suave);
+  margin-top: 0;
+}
+
+/* =========================================================
+   7. Vagas, famílias, candidaturas e planos
+   ========================================================= */
+
+.cabecalho-da-lista,
+.cabecalho-do-cartao {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.cabecalho-do-cartao h3,
+.cabecalho-do-cartao h4 {
+  margin: 0;
+}
+
+.familia.pausada {
+  opacity: 0.7;
+}
+
+.familia p {
+  margin: 4px 0;
+}
+
+.familia-de-vagas {
+  margin-bottom: 36px;
+}
+
+.contador {
+  font-size: 0.88rem;
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+.vaga .detalhes,
+.candidatura .detalhes {
+  color: var(--suave);
+  font-size: 0.88rem;
+  margin: 2px 0 0;
+}
+
+.nota {
+  font-family: var(--serifada);
+  font-weight: 700;
+  font-size: 1.4rem;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--papel);
+}
+
+.nota.alta {
+  color: var(--sucesso);
+}
+
+.nota.media {
+  color: var(--destaque);
+}
+
+.nota.baixa {
+  color: var(--erro);
+}
+
+.metodo {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--suave);
+  margin: 0;
+}
+
+.cobertura {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 4px 12px;
+  font-size: 0.92rem;
+}
+
+.cobertura dt {
+  font-weight: 600;
+}
+
+.cobertura dd {
+  margin: 0;
+}
+
+.cobertura span[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+.descricao-da-vaga p {
+  white-space: pre-line;
+  font-size: 0.92rem;
+}
+
+.links-de-busca {
+  background: var(--cartao);
+  border: 1px dashed var(--linha);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.contagem-de-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.candidatura label {
+  display: block;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.grade-de-planos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.plano {
+  position: relative;
+}
+
+.plano.atual {
+  border: 2px solid var(--destaque);
+}
+
+.plano.em-breve {
+  opacity: 0.85;
+}
+
+.preco {
+  font-family: var(--serifada);
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.selo {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--destaque);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* =========================================================
+   8. Telas pequenas
+   ========================================================= */
+
+@media (max-width: 800px) {
+  .estrutura-do-painel {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-lateral {
+    position: static;
+    border-right: 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .menu-de-passos {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .conteudo {
+    padding: 20px;
+  }
+
+  .resumo-do-perfil,
+  .cabecalho-da-lista {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cobertura {
+    grid-template-columns: 1fr;
+  }
+
+  .acoes-do-topo a:not(.botao) {
+    display: none;
+  }
+}
