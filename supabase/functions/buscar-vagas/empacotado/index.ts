@@ -1417,13 +1417,21 @@ var CABECALHOS = {
   "Content-Type": "application/json"
 };
 var variavel = (nome) => Deno.env.get(nome) ?? "";
-var admin = createClient(
-  variavel("SUPABASE_URL"),
-  variavel("SUPABASE_SERVICE_ROLE_KEY"),
-  {
-    auth: { persistSession: false }
+function lerChaveDoServidor() {
+  const chaveAntiga = variavel("SUPABASE_SERVICE_ROLE_KEY");
+  if (chaveAntiga) {
+    return chaveAntiga;
   }
-);
+  try {
+    const chavesNovas = JSON.parse(variavel("SUPABASE_SECRET_KEYS") || "{}");
+    return String(chavesNovas.default ?? Object.values(chavesNovas)[0] ?? "");
+  } catch {
+    return "";
+  }
+}
+var admin = createClient(variavel("SUPABASE_URL"), lerChaveDoServidor(), {
+  auth: { persistSession: false }
+});
 function responder(corpo, status = 200) {
   return new Response(JSON.stringify(corpo), { status, headers: CABECALHOS });
 }

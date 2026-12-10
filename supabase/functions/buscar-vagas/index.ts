@@ -16,7 +16,7 @@
  *   EMAIL_REMETENTE      ex.: "Job Finder Assistant <vagas@seudominio.com>"
  *   URL_DO_PAINEL        endereço do painel publicado no GitHub Pages
  *   IA_URL, IA_CHAVE, IA_MODELO   (opcionais) revisão de cobertura com IA
- * SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já vêm prontas no Supabase.
+ * SUPABASE_URL e a chave de servidor já vêm prontas no Supabase.
  */
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -41,13 +41,26 @@ const CABECALHOS = {
 
 const variavel = (nome: string) => Deno.env.get(nome) ?? "";
 
-const admin = createClient(
-  variavel("SUPABASE_URL"),
-  variavel("SUPABASE_SERVICE_ROLE_KEY"),
-  {
-    auth: { persistSession: false },
-  },
-);
+// Chave de servidor: usa a antiga (service_role) enquanto existir e, quando o
+// Supabase desativá-la, passa para a nova (SUPABASE_SECRET_KEYS, em JSON).
+function lerChaveDoServidor() {
+  const chaveAntiga = variavel("SUPABASE_SERVICE_ROLE_KEY");
+
+  if (chaveAntiga) {
+    return chaveAntiga;
+  }
+
+  try {
+    const chavesNovas = JSON.parse(variavel("SUPABASE_SECRET_KEYS") || "{}");
+    return String(chavesNovas.default ?? Object.values(chavesNovas)[0] ?? "");
+  } catch {
+    return "";
+  }
+}
+
+const admin = createClient(variavel("SUPABASE_URL"), lerChaveDoServidor(), {
+  auth: { persistSession: false },
+});
 
 function responder(corpo: unknown, status = 200) {
   return new Response(JSON.stringify(corpo), { status, headers: CABECALHOS });
