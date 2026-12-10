@@ -12,6 +12,7 @@
  *   7. Buscas manuais (controle de frequência)
  *   8. Funções de apoio ao painel
  *   9. Segurança por usuário (RLS)
+ *  10. Permissões de acesso pela API
  */
 
 /* =========================================================
@@ -494,3 +495,34 @@ create policy "candidaturas: apagar as próprias"
 create policy "buscas_manuais: ler as próprias"
   on public.buscas_manuais for select
   using (usuario_id = auth.uid());
+
+/* =========================================================
+   10. Permissões de acesso pela API
+   O projeto não expõe tabelas novas automaticamente; aqui cada
+   papel recebe só o que o site precisa. As regras de RLS acima
+   continuam limitando cada usuário aos próprios dados.
+     anon           visitante sem login
+     authenticated  candidato logado
+     service_role   função do servidor (busca e envio de vagas)
+   ========================================================= */
+
+grant usage on schema public to anon, authenticated, service_role;
+
+-- Visitante: só a tabela de planos (página de preços).
+grant select on public.planos to anon;
+
+-- Candidato logado.
+grant select on public.planos to authenticated;
+grant select, update on public.perfis to authenticated;
+grant select, insert, update, delete on public.familias to authenticated;
+grant select, insert, update, delete on public.candidaturas to authenticated;
+grant select on public.vagas, public.entregas, public.buscas_manuais to authenticated;
+
+revoke execute on function public.envios_restantes_hoje() from public, anon;
+revoke execute on function public.assinar_plano(text) from public, anon;
+grant execute on function public.envios_restantes_hoje() to authenticated;
+grant execute on function public.assinar_plano(text) to authenticated;
+
+-- Servidor: acesso completo às tabelas.
+grant all on all tables in schema public to service_role;
+grant usage on all sequences in schema public to service_role;

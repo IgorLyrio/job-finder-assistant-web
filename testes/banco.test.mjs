@@ -23,12 +23,8 @@ const SIMULACAO_SUPABASE = `
   $$;
   create role authenticated;
   create role anon;
-  grant usage on schema public, auth to authenticated, anon;
-`;
-
-const PERMISSOES = `
-  grant select, insert, update, delete on all tables in schema public to authenticated;
-  grant execute on all functions in schema public to authenticated;
+  create role service_role;
+  grant usage on schema auth to authenticated, anon;
 `;
 
 const USUARIO_A = "11111111-1111-1111-1111-111111111111";
@@ -77,7 +73,6 @@ async function esperarErro(promessa, trecho) {
 const banco = new PGlite();
 await banco.exec(SIMULACAO_SUPABASE);
 await banco.exec(readFileSync(MIGRACAO, "utf8"));
-await banco.exec(PERMISSOES);
 
 await banco.exec(`
   insert into auth.users (id, email) values
@@ -279,7 +274,31 @@ await teste("o usuário não consegue criar entregas por conta própria", async 
        values ($1, $2, $3, 99, 'ia')`,
       [USUARIO_A, rows[0].id, vagas[0].id],
     ),
-    /row-level security/,
+    /permission denied|row-level security/,
+  );
+});
+
+await teste("visitante sem login só lê os planos", async () => {
+  await banco.exec("set role anon;");
+
+  try {
+    const planos = await banco.query("select id from public.planos");
+    assert.equal(planos.rows.length, 3);
+    await esperarErro(banco.query("select * from public.perfis"), /permission denied/);
+    await esperarErro(banco.query("select * from public.vagas"), /permission denied/);
+    await esperarErro(
+      banco.query("select public.assinar_plano('gratuito')"),
+      /permission denied/,
+    );
+  } finally {
+    await banco.exec("reset role;");
+  }
+});
+
+await teste("o cache das fontes fica fechado para o candidato", async () => {
+  await esperarErro(
+    comoUsuario(banco, USUARIO_A, "select * from public.cache_de_fontes"),
+    /permission denied/,
   );
 });
 
