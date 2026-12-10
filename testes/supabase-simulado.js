@@ -257,6 +257,9 @@ export function createClient() {
     },
 
     auth: {
+      onAuthStateChange() {
+        return { data: { subscription: { unsubscribe() {} } } };
+      },
       async getSession() {
         return { data: { session: banco.sessao } };
       },

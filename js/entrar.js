@@ -7,6 +7,8 @@
  *   2. O Supabase envia um e-mail com um código de 6 dígitos.
  *   3. O candidato digita o código para ativar a conta e já entra no painel.
  * Também cobre a entrada normal e a recuperação de senha por código.
+ * Enquanto o e-mail usar o modelo padrão do Supabase, a confirmação chega
+ * como link: ao clicar, o candidato volta para esta tela já logado.
  */
 
 import { avisar, configuracaoPendente, supabase, traduzirErro } from "./cliente.js";
@@ -137,7 +139,7 @@ async function cadastrar(evento) {
     return;
   }
 
-  avisar("Conta criada! Enviamos um código de 6 dígitos para o seu e-mail.", "sucesso");
+  avisar("Conta criada! Enviamos um e-mail para ativar a sua conta.", "sucesso");
   mostrarTela("ativar", email);
 }
 
@@ -261,10 +263,22 @@ function acompanharSenha() {
    4. Início
    ========================================================= */
 
+// Login vindo do link do e-mail (confirmação de cadastro ou recuperação de senha).
+function acompanharLoginPorLink() {
+  supabase.auth.onAuthStateChange((evento) => {
+    if (evento === "PASSWORD_RECOVERY") {
+      window.location.href = "painel.html#conta";
+    } else if (evento === "SIGNED_IN") {
+      irParaOPainel();
+    }
+  });
+}
+
 async function iniciar() {
   if (configuracaoPendente()) {
     avisar("Configure o Supabase em js/config.js antes de usar (veja o README).", "erro");
   } else {
+    acompanharLoginPorLink();
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       irParaOPainel();
