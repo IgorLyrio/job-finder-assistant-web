@@ -3,9 +3,9 @@
  * © 2026 Igor Lyrio de Vasconcelos Filho. Todos os direitos reservados.
  *
  * Rode este arquivo no SQL Editor do Supabase DEPOIS de publicar a função
- * buscar-vagas. Antes, troque os dois valores marcados com <...>:
- *   <ID_DO_PROJETO>         aparece no endereço do projeto: https://<ID>.supabase.co
- *   <SEGREDO_AGENDAMENTO>   o mesmo texto cadastrado nos Secrets da função
+ * buscar-vagas e de rodar a migração do segredo (20261210000002).
+ * Antes, troque <ID_DO_PROJETO> pelo id que aparece no endereço do
+ * projeto: https://<ID>.supabase.co. O segredo é lido do cofre (Vault).
  *
  * A função roda a cada 15 minutos entre 7h e 9h45 (horário de Brasília).
  * Cada execução processa um lote de candidatos; assim todos recebem as
@@ -24,7 +24,11 @@ select cron.schedule(
     url := 'https://<ID_DO_PROJETO>.supabase.co/functions/v1/buscar-vagas',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'x-segredo-agendamento', '<SEGREDO_AGENDAMENTO>'
+      'x-segredo-agendamento', (
+        select decrypted_secret
+          from vault.decrypted_secrets
+         where name = 'segredo_agendamento'
+      )
     ),
     body := '{}'::jsonb,
     timeout_milliseconds := 150000

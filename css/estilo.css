@@ -238,6 +238,11 @@ h3 {
    ========================================================= */
 
 .topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(246, 242, 234, 0.95);
+  backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--linha);
 }
 
@@ -248,19 +253,157 @@ h3 {
   height: 64px;
 }
 
-.acoes-do-topo {
+/* Menu: seções à esquerda do separador, conta à direita. */
+.menu-principal {
   display: flex;
-  gap: 18px;
   align-items: center;
+  gap: 20px;
 }
 
-.acoes-do-topo a:not(.botao) {
+.menu-principal a:not(.botao) {
   color: var(--suave);
   text-decoration: none;
 }
 
+.menu-principal a:not(.botao):hover {
+  color: var(--tinta);
+}
+
+.menu-principal .separador {
+  width: 1px;
+  height: 24px;
+  background: var(--linha);
+}
+
+.menu-principal .link-entrar {
+  font-weight: 600;
+  color: var(--tinta) !important;
+}
+
+.botao-do-menu {
+  display: none;
+  background: none;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
 .destaque {
-  padding: 72px 24px 40px;
+  padding: 64px 24px 40px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+/* Exemplo de vaga ao lado do título */
+.exemplo-de-vaga {
+  margin: 0;
+}
+
+.exemplo-de-vaga .cartao {
+  box-shadow: 0 18px 50px rgba(34, 51, 59, 0.12);
+  transform: rotate(1.5deg);
+}
+
+.exemplo-de-vaga figcaption {
+  color: var(--suave);
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.botao-pequeno {
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  margin-top: 12px;
+  cursor: default;
+}
+
+/* Números */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding-bottom: 48px;
+}
+
+.numeros div {
+  border-top: 2px solid var(--tinta);
+  padding-top: 10px;
+}
+
+.numeros b {
+  display: block;
+  font-family: var(--serifada);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.numeros span {
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+/* Funcionalidades */
+.grade-de-recursos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.recurso h3 {
+  margin: 0 0 6px;
+}
+
+.recurso p {
+  margin: 0;
+  color: var(--suave);
+}
+
+.pergunta-da-etapa {
+  font-family: var(--serifada);
+  font-style: italic;
+  color: var(--tinta) !important;
+  margin: 4px 0 8px !important;
+}
+
+/* Dúvidas */
+.lista-de-duvidas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  max-width: 780px;
+}
+
+.lista-de-duvidas details {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.lista-de-duvidas summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lista-de-duvidas p {
+  color: var(--suave);
+  margin: 10px 0 0;
+}
+
+/* Chamada final */
+.chamada-final {
+  text-align: center;
+}
+
+.chamada-final p {
+  color: var(--suave);
 }
 
 .destaque h1 {
@@ -831,7 +974,44 @@ input[type="range"] {
     grid-template-columns: 1fr;
   }
 
-  .acoes-do-topo a:not(.botao) {
+  .botao-do-menu {
+    display: block;
+  }
+
+  .menu-principal {
     display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px 24px 20px;
+    background: var(--papel);
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .menu-principal.aberto {
+    display: flex;
+  }
+
+  .menu-principal .separador {
+    width: 100%;
+    height: 1px;
+  }
+
+  .destaque {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 40px;
+  }
+
+  .exemplo-de-vaga .cartao {
+    transform: none;
+  }
+
+  .numeros {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

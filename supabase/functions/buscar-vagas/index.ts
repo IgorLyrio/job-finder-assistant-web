@@ -8,8 +8,10 @@
  *   2. Pelo painel, quando o candidato clica em "Buscar agora":
  *      processa só ele, no máximo uma vez a cada 30 minutos.
  *
+ * O segredo do agendamento fica no cofre do banco (Vault) e é lido pela
+ * função segredo_do_agendamento(); ninguém precisa digitá-lo.
+ *
  * Variáveis de ambiente (Supabase → Edge Functions → Secrets):
- *   SEGREDO_AGENDAMENTO  texto secreto usado pelo agendamento
  *   RESEND_CHAVE         chave da API do Resend (envio de e-mails)
  *   EMAIL_REMETENTE      ex.: "Job Finder Assistant <vagas@seudominio.com>"
  *   URL_DO_PAINEL        endereço do painel publicado no GitHub Pages
@@ -288,6 +290,39 @@ async function executarManual(usuarioId: string) {
 }
 
 /* =========================================================
+   Segredo do agendamento
+   ========================================================= */
+
+let segredoEmMemoria: string | null = null;
+
+// Lê o segredo do cofre do banco uma vez e guarda enquanto a função estiver ativa.
+async function lerSegredoDoAgendamento() {
+  if (segredoEmMemoria === null) {
+    const { data, error } = await admin.rpc("segredo_do_agendamento");
+
+    if (error) {
+      console.error("Não foi possível ler o segredo do agendamento:", error.message);
+      return "";
+    }
+
+    segredoEmMemoria = String(data ?? "");
+  }
+
+  return segredoEmMemoria;
+}
+
+async function ehChamadaAgendada(requisicao: Request) {
+  const enviado = requisicao.headers.get("x-segredo-agendamento");
+
+  if (!enviado) {
+    return false;
+  }
+
+  const esperado = await lerSegredoDoAgendamento();
+  return esperado.length > 0 && enviado === esperado;
+}
+
+/* =========================================================
    Ponto de entrada
    ========================================================= */
 
@@ -297,11 +332,7 @@ Deno.serve(async (requisicao) => {
   }
 
   try {
-    const segredo = variavel("SEGREDO_AGENDAMENTO");
-    const chamadaAgendada =
-      segredo && requisicao.headers.get("x-segredo-agendamento") === segredo;
-
-    if (chamadaAgendada) {
+    if (await ehChamadaAgendada(requisicao)) {
       return responder(await executarAgendado());
     }
 

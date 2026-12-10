@@ -18,7 +18,7 @@ Aplicação web que busca, todos os dias, vagas compatíveis com o perfil do can
 
 ```
 job-finder-web/
-├── index.html                  # página de apresentação e planos
+├── index.html                  # página de apresentação (funcionalidades, planos e dúvidas)
 ├── entrar.html                 # entrar, criar conta, ativar e recuperar senha
 ├── painel.html                 # painel do candidato
 ├── css/
@@ -27,6 +27,7 @@ job-finder-web/
 │   ├── config.js               # endereço e chave pública do Supabase
 │   ├── cliente.js              # conexão com o Supabase e avisos na tela
 │   ├── entrar.js               # cadastro, ativação e login
+│   ├── inicio.js               # menu da página inicial no celular
 │   └── painel/
 │       ├── painel.js           # navegação entre os passos
 │       ├── ajuda.js            # instruções e estrutura dos formulários
@@ -37,12 +38,14 @@ job-finder-web/
 │       ├── candidaturas.js     # passo 4: candidaturas
 │       └── planos.js           # planos de assinatura
 ├── supabase/
-│   ├── migrations/             # estrutura do banco, limites e segurança
+│   ├── migrations/             # estrutura do banco, limites, segurança e segredo do agendamento
 │   ├── functions/
 │   │   ├── buscar-vagas/       # função agendada e do botão "Buscar agora"
 │   │   └── _compartilhado/     # fontes, revisão de cobertura, IA, e-mail
 │   ├── agendamento.sql         # busca diária automática
 │   └── templates/              # e-mails de ativação e de recuperação
+├── scripts/
+│   └── empacotar-funcao.mjs    # gera a função em um arquivo só, para o painel do Supabase
 └── testes/                     # testes do banco, do servidor e da interface
 ```
 
@@ -51,7 +54,9 @@ job-finder-web/
 ### 1. Criar o projeto no Supabase
 
 1. Crie uma conta em [supabase.com](https://supabase.com) e um projeto novo (o plano gratuito é suficiente para começar).
-2. Em **SQL Editor**, cole e rode o arquivo `supabase/migrations/20261210000001_estrutura.sql`.
+2. Em **SQL Editor**, cole e rode, nesta ordem, os arquivos de `supabase/migrations/`:
+   - `20261210000001_estrutura.sql` (tabelas, limites, segurança e permissões);
+   - `20261210000002_segredo_do_agendamento.sql` (gera o segredo do agendamento e guarda no cofre do Supabase; ninguém precisa digitá-lo).
 3. Em **Authentication → Sign In / Providers → Email**, deixe ligados "Enable Email Signup" e "Confirm email". Em **Password requirements**, defina no mínimo 8 caracteres, com letras e números.
 4. Em **Authentication → Emails**, troque os modelos:
    - **Confirm signup**: conteúdo de `supabase/templates/confirmar-cadastro.html`;
@@ -68,22 +73,24 @@ O e-mail padrão do Supabase serve para testes, mas envia poucas mensagens por h
 
 ### 3. Publicar a função de busca
 
-Com a [CLI do Supabase](https://supabase.com/docs/guides/cli) instalada:
+**Pelo painel do Supabase (sem instalar nada):**
+
+1. Gere o arquivo único da função: `node scripts/empacotar-funcao.mjs` (o resultado fica em `supabase/functions/buscar-vagas/empacotado/index.ts`).
+2. Em **Edge Functions → Deploy a new function → Via Editor**, dê o nome `buscar-vagas`, cole o conteúdo do arquivo gerado e publique.
+3. Nas configurações da função, **desligue "Enforce JWT verification"**: o agendamento chama a função sem login, e a própria função confere o segredo do agendamento ou o login do candidato.
+4. Em **Edge Functions → Secrets**, cadastre:
+   - `RESEND_CHAVE`: chave de API do Resend (permissão só de envio);
+   - `EMAIL_REMETENTE`: por exemplo, `Job Finder Assistant <vagas@seudominio.com.br>`;
+   - `URL_DO_PAINEL`: `https://<usuario>.github.io/<repositorio>/painel.html`.
+
+**Pela CLI do Supabase (alternativa):**
 
 ```bash
 supabase login
 supabase link --project-ref <ID_DO_PROJETO>
-
-supabase secrets set \
-  SEGREDO_AGENDAMENTO="<um texto longo e aleatório>" \
-  RESEND_CHAVE="<chave do Resend>" \
-  EMAIL_REMETENTE="Job Finder Assistant <vagas@seudominio.com>" \
-  URL_DO_PAINEL="https://<usuario>.github.io/<repositorio>/painel.html"
-
+supabase secrets set RESEND_CHAVE="..." EMAIL_REMETENTE="..." URL_DO_PAINEL="..."
 supabase functions deploy buscar-vagas --no-verify-jwt
 ```
-
-A opção `--no-verify-jwt` é necessária porque o agendamento chama a função sem login. A própria função confere o segredo do agendamento ou o login do candidato.
 
 ### 4. (Opcional) Ligar a revisão com IA
 
@@ -100,7 +107,7 @@ Para controlar o custo, a IA só avalia as melhores vagas de cada família (o li
 
 ### 5. Agendar a busca diária
 
-No **SQL Editor**, abra `supabase/agendamento.sql`, troque `<ID_DO_PROJETO>` e `<SEGREDO_AGENDAMENTO>` e rode. A busca acontece entre 7h e 9h45 (horário de Brasília), em lotes de 15 candidatos a cada 15 minutos.
+No **SQL Editor**, abra `supabase/agendamento.sql`, troque `<ID_DO_PROJETO>` e rode. O segredo é lido do cofre automaticamente. A busca acontece entre 7h e 9h45 (horário de Brasília), em lotes de 15 candidatos a cada 15 minutos.
 
 ### 6. Publicar o site no GitHub Pages
 

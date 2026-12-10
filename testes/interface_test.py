@@ -96,6 +96,20 @@ def pagina_inicial(pagina):
     pagina.screenshot(path=str(CAPTURAS / "1-inicio.png"), full_page=True)
 
 
+@teste("topo da página inicial leva ao cadastro e ao login")
+def topo_da_pagina_inicial(pagina):
+    pagina.goto(f"{ENDERECO}/index.html")
+    menu = pagina.locator("#menu-principal")
+    expect(menu.get_by_role("link", name="Entrar")).to_have_attribute("href", "entrar.html")
+    expect(menu.get_by_role("link", name="Criar conta")).to_be_visible()
+    expect(pagina.locator(".grade-de-recursos .recurso")).to_have_count(6)
+    expect(pagina.locator(".lista-de-duvidas details")).to_have_count(5)
+
+    menu.get_by_role("link", name="Criar conta").click()
+    pagina.wait_for_url("**/entrar.html?tela=cadastrar")
+    expect(pagina.locator("#tela-cadastrar")).to_be_visible()
+
+
 @teste("cadastro recusa senha fraca e confirmação diferente")
 def cadastro_validacoes(pagina):
     pagina.goto(f"{ENDERECO}/entrar.html?tela=cadastrar")
@@ -314,6 +328,15 @@ def conta_nao_ativada(pagina):
     expect(ultimo_aviso(pagina)).to_contain_text("ainda não foi ativada")
 
 
+@teste("no celular, o menu abre pelo botão e mostra o cadastro")
+def menu_do_celular(pagina):
+    menu = pagina.locator("#menu-principal")
+    expect(menu).to_be_hidden()
+    pagina.locator(".botao-do-menu").click()
+    expect(menu.get_by_role("link", name="Criar conta")).to_be_visible()
+    pagina.screenshot(path=str(CAPTURAS / "9-celular-menu.png"))
+
+
 def main():
     servidor = iniciar_servidor()
     erros = []
@@ -325,6 +348,7 @@ def main():
 
         for passo in [
             pagina_inicial,
+            topo_da_pagina_inicial,
             cadastro_validacoes,
             cadastro_e_ativacao,
             painel_inicial,
@@ -346,6 +370,7 @@ def main():
         celular.set_viewport_size({"width": 390, "height": 844})
         celular.goto(f"{ENDERECO}/index.html")
         celular.screenshot(path=str(CAPTURAS / "8-celular-inicio.png"), full_page=True)
+        menu_do_celular(celular)
 
         navegador.close()
 
