@@ -7,8 +7,8 @@
  *   2. O Supabase envia um e-mail com um código de 6 dígitos.
  *   3. O candidato digita o código para ativar a conta e já entra no painel.
  * Também cobre a entrada normal e a recuperação de senha por código.
- * Enquanto o e-mail usar o modelo padrão do Supabase, a confirmação chega
- * como link: ao clicar, o candidato volta para esta tela já logado.
+ * Se algum e-mail antigo chegar com link em vez de código, o clique também
+ * funciona: o candidato volta para esta tela já logado.
  */
 
 import { avisar, configuracaoPendente, supabase, traduzirErro } from "./cliente.js";
