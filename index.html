@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Job Finder Assistant — vagas compatíveis com o seu perfil, todo dia</title>
+    <meta
+      name="description"
+      content="Monte seu perfil uma vez e receba todo dia vagas compatíveis, com revisão de cobertura e lacunas. A candidatura continua sendo sua."
+    />
+    <meta name="author" content="Igor Lyrio de Vasconcelos Filho" />
+    <meta
+      name="copyright"
+      content="© 2026 Igor Lyrio de Vasconcelos Filho. Todos os direitos reservados."
+    />
+    <link rel="stylesheet" href="css/estilo.css" />
+  </head>
+  <body class="pagina-inicial">
+    <div class="faixa-de-direitos" role="note">
+      <strong>© 2026 Igor Lyrio de Vasconcelos Filho</strong> · Todos os direitos
+      reservados
+    </div>
+
+    <!-- Topo: navegação à esquerda, conta à direita -->
+    <header class="topo">
+      <div class="largura">
+        <a class="marca" href="index.html">Job Finder <span>Assistant</span></a>
+
+        <button
+          type="button"
+          class="botao-do-menu"
+          aria-expanded="false"
+          aria-controls="menu-principal"
+        >
+          Menu
+        </button>
+
+        <nav id="menu-principal" class="menu-principal" aria-label="Navegação principal">
+          <a href="#funcionalidades">Funcionalidades</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#planos">Planos</a>
+          <a href="#duvidas">Dúvidas</a>
+          <span class="separador" aria-hidden="true"></span>
+          <a href="entrar.html" class="link-entrar">Entrar</a>
+          <a href="entrar.html?tela=cadastrar" class="botao">Criar conta</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Apresentação -->
+      <section class="destaque largura">
+        <div class="texto-do-destaque">
+          <p class="sobretitulo">Busca de emprego com método</p>
+          <h1>Vagas compatíveis com quem você é de verdade.</h1>
+          <p class="introducao">
+            Você monta seu perfil uma vez, só com fatos que consegue provar. Todo dia de
+            manhã, o Job Finder Assistant procura vagas recentes, compara cada uma com o
+            seu perfil e manda para o seu e-mail as mais compatíveis, com o link, a
+            descrição e o que ainda falta. A candidatura continua sendo sua.
+          </p>
+          <div class="acoes">
+            <a class="botao" href="entrar.html?tela=cadastrar">Criar conta grátis</a>
+            <a class="botao secundario" href="#como-funciona">Ver como funciona</a>
+          </div>
+        </div>
+
+        <!-- Exemplo de vaga, como aparece no painel e no e-mail -->
+        <figure
+          class="exemplo-de-vaga"
+          aria-label="Exemplo de vaga entregue pelo sistema"
+        >
+          <div class="cartao vaga">
+            <div class="cabecalho-do-cartao">
+              <div>
+                <h4>Analista de Atendimento Júnior</h4>
+                <p class="detalhes">Empresa Exemplo · Remoto · via Gupy</p>
+              </div>
+              <div class="nota alta">78%</div>
+            </div>
+            <p class="metodo">Revisão de cobertura</p>
+            <dl class="cobertura">
+              <dt>Cobertura forte</dt>
+              <dd>Atendimento por chat, CRM, Inglês</dd>
+              <dt>Cobertura parcial</dt>
+              <dd>SQL (estudado)</dd>
+              <dt>Lacunas</dt>
+              <dd>Zendesk</dd>
+            </dl>
+            <span class="botao botao-pequeno">Abrir vaga e me candidatar</span>
+          </div>
+          <figcaption>Exemplo de como cada vaga chega até você.</figcaption>
+        </figure>
+      </section>
+
+      <!-- Números -->
+      <section class="numeros largura" aria-label="O que está incluído">
+        <div><b>3</b><span>vagas por dia no plano gratuito</span></div>
+        <div><b>4</b><span>famílias de vagas no plano Profissional</span></div>
+        <div><b>8</b><span>sites de vagas consultados ou com busca pronta</span></div>
+        <div><b>0</b><span>candidaturas feitas sem você</span></div>
+      </section>
+
+      <!-- Funcionalidades -->
+      <section id="funcionalidades" class="largura">
+        <p class="sobretitulo">Funcionalidades</p>
+        <h2>Tudo o que a sua busca precisa, num lugar só</h2>
+        <div class="grade-de-recursos">
+          <article class="cartao recurso">
+            <h3>Perfil verdadeiro</h3>
+            <p>
+              Um formulário guiado, com explicação e exemplo em cada campo: experiências,
+              resultados medidos ou estimados, o que você não fez, competências por nível,
+              idiomas e lacunas. Você pode baixar tudo como documento.
+            </p>
+          </article>
+          <article class="cartao recurso">
+            <h3>Busca automática</h3>
+            <p>
+              Todo dia pela manhã o sistema consulta Gupy, Remotive e Jobicy, sem pedir
+              login em nenhum site, e separa as vagas recentes de cada família.
+            </p>
+          </article>
+          <article class="cartao recurso">
+            <h3>Revisão de cobertura</h3>
+            <p>
+              Cada vaga recebe uma nota de compatibilidade e mostra o que você cobre bem,
+              o que cobre em parte e o que ainda falta. Nada é inventado: só conta o que
+              está no seu perfil.
+            </p>
+          </article>
+          <article class="cartao recurso">
+            <h3>Links de busca prontos</h3>
+            <p>
+              LinkedIn, InfoJobs, ProgramaThor e Indeed não permitem coleta automática.
+              Para eles, você recebe a busca já filtrada por cargo, modalidade e últimas
+              24 horas.
+            </p>
+          </article>
+          <article class="cartao recurso">
+            <h3>Vagas no seu e-mail</h3>
+            <p>
+              Um e-mail por dia com o link e a descrição de cada vaga selecionada. Também
+              dá para ver tudo no painel e buscar de novo quando quiser.
+            </p>
+          </article>
+          <article class="cartao recurso">
+            <h3>Acompanhamento</h3>
+            <p>
+              Salve as vagas em que você se candidatou e acompanhe cada processo: status,
+              próximo passo e anotações sobre entrevistas.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Como funciona -->
+      <section id="como-funciona" class="largura">
+        <p class="sobretitulo">Como funciona</p>
+        <h2>Quatro passos, e cada um começa com uma pergunta</h2>
+        <ol class="etapas">
+          <li>
+            <h3>Perfil verdadeiro</h3>
+            <p class="pergunta-da-etapa">
+              “Se um recrutador ligasse para seus ex-chefes, o que eles confirmariam sem
+              hesitar?”
+            </p>
+            <p>Você preenche o perfil só com o que consegue provar.</p>
+          </li>
+          <li>
+            <h3>Famílias de vagas</h3>
+            <p class="pergunta-da-etapa">
+              “Quais vagas você aceitaria numa segunda-feira chuvosa, sem se arrepender na
+              sexta?”
+            </p>
+            <p>Você escolhe até 3 áreas, com cargos, modalidade e fontes.</p>
+          </li>
+          <li>
+            <h3>Vagas do dia</h3>
+            <p class="pergunta-da-etapa">
+              “Para cada requisito: onde está a prova? E onde só existe vontade?”
+            </p>
+            <p>O sistema compara, seleciona e envia as mais compatíveis.</p>
+          </li>
+          <li>
+            <h3>Candidaturas</h3>
+            <p class="pergunta-da-etapa">
+              “Eu assinaria cada linha desta candidatura em voz alta, numa entrevista?”
+            </p>
+            <p>Você se candidata no site da vaga e acompanha tudo no painel.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Planos -->
+      <section id="planos" class="largura">
+        <p class="sobretitulo">Planos</p>
+        <h2>Comece grátis</h2>
+        <div class="grade-de-planos">
+          <article class="cartao plano">
+            <h3>Gratuito</h3>
+            <p class="preco">Grátis</p>
+            <ul>
+              <li><b>3</b> vagas por dia</li>
+              <li><b>1</b> família de vagas</li>
+              <li>Revisão de cobertura e lacunas</li>
+            </ul>
+            <a class="botao" href="entrar.html?tela=cadastrar">Criar conta</a>
+          </article>
+          <article class="cartao plano">
+            <h3>Essencial</h3>
+            <p class="preco">R$ 25,00/mês</p>
+            <ul>
+              <li><b>6</b> vagas por dia</li>
+              <li>Até <b>2</b> famílias, com 3 vagas em cada</li>
+              <li>Com 1 família, as 6 vagas vão para ela</li>
+              <li>Revisão de cobertura e lacunas</li>
+            </ul>
+            <a class="botao secundario" href="entrar.html?tela=cadastrar"
+              >Criar conta e assinar</a
+            >
+          </article>
+          <article class="cartao plano">
+            <h3>Profissional</h3>
+            <p class="preco">R$ 50,00/mês</p>
+            <ul>
+              <li><b>12</b> vagas por dia</li>
+              <li>Até <b>4</b> famílias, com 3 vagas em cada</li>
+              <li>Com menos famílias, as 12 vagas se dividem entre elas</li>
+              <li>Revisão de cobertura e lacunas</li>
+            </ul>
+            <a class="botao secundario" href="entrar.html?tela=cadastrar"
+              >Criar conta e assinar</a
+            >
+          </article>
+        </div>
+      </section>
+
+      <!-- Dúvidas -->
+      <section id="duvidas" class="largura">
+        <p class="sobretitulo">Dúvidas</p>
+        <h2>Perguntas frequentes</h2>
+        <div class="lista-de-duvidas">
+          <details>
+            <summary>O sistema se candidata às vagas por mim?</summary>
+            <p>
+              Não. Ele busca, compara e envia as vagas. A candidatura é sempre feita por
+              você, no site de cada vaga, para que nada seja enviado em seu nome sem a sua
+              decisão.
+            </p>
+          </details>
+          <details>
+            <summary>Preciso pagar para usar?</summary>
+            <p>
+              Não. O plano gratuito inclui tudo o que o sistema faz, com até 3 vagas por
+              dia em 1 família. Os planos pagos aumentam esse limite e são assinados pelo
+              Mercado Pago, com cobrança mensal. Você cancela quando quiser e continua com
+              o plano até a data da próxima cobrança.
+            </p>
+          </details>
+          <details>
+            <summary>De onde vêm as vagas?</summary>
+            <p>
+              Das buscas públicas da Gupy, do Remotive e do Jobicy. Para LinkedIn,
+              InfoJobs, ProgramaThor e Indeed, que não permitem coleta automática, você
+              recebe links de busca prontos.
+            </p>
+          </details>
+          <details>
+            <summary>Como a compatibilidade é calculada?</summary>
+            <p>
+              Cada requisito da vaga é procurado no seu perfil. Experiência profissional
+              conta como cobertura forte; estudo e projetos contam como cobertura parcial;
+              o que não aparece vira lacuna. Quando há inteligência artificial
+              configurada, ela faz essa revisão com as mesmas regras, e a vaga indica qual
+              método foi usado.
+            </p>
+          </details>
+          <details>
+            <summary>O que acontece com os meus dados?</summary>
+            <p>
+              Cada pessoa só acessa o próprio perfil, protegido por regras no banco de
+              dados. O banco de dados fica em servidores no Brasil, e os dados são usados
+              só para buscar e enviar vagas. Documentos de identidade nunca são pedidos.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Chamada final -->
+      <section class="chamada-final largura">
+        <h2>Pronto para uma busca com método?</h2>
+        <p>Crie sua conta, monte o perfil e receba as primeiras vagas amanhã de manhã.</p>
+        <a class="botao" href="entrar.html?tela=cadastrar">Criar conta grátis</a>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <div class="largura">
+        <div class="caixa-de-direitos">
+          <h3>© 2026 Igor Lyrio de Vasconcelos Filho — Todos os direitos reservados</h3>
+          <p>
+            O código e os textos desta aplicação são de autoria de Igor Lyrio de
+            Vasconcelos Filho e estão protegidos pela Lei de Direitos Autorais (Lei nº
+            9.610/1998). É proibida a reprodução, total ou parcial, sem autorização prévia
+            e por escrito.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="js/inicio.js"></script>
+  </body>
+</html>
