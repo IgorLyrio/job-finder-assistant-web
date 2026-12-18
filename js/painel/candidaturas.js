@@ -2,11 +2,20 @@
  * Job Finder Assistant (web) — passo 4: candidaturas
  * © 2026 Igor Lyrio de Vasconcelos Filho. Todos os direitos reservados.
  *
- * Acompanhamento das vagas em que o candidato se candidatou.
+ * Acompanhamento das vagas em que o candidato se candidatou e preparação
+ * de cada uma: currículo adaptado à vaga e roteiro de entrevista.
  */
 
 import { avisar, escapar, supabase, traduzirErro } from "../cliente.js";
 import { STATUS_DAS_CANDIDATURAS } from "./ajuda.js";
+import {
+  abrirDocumento,
+  apagarDocumento,
+  carregarDocumentos,
+  descreverDocumento,
+  documentosRestantesHoje,
+  gerarDocumento,
+} from "./documentos.js";
 
 async function carregarCandidaturas() {
   const { data, error } = await supabase
@@ -25,10 +34,53 @@ function opcoesDeStatus(atual) {
   ).join("");
 }
 
-function linhaDaCandidatura(candidatura) {
+function listaDeDocumentos(documentos) {
+  if (!documentos.length) {
+    return '<p class="vazio">Nenhum documento gerado para esta vaga ainda.</p>';
+  }
+
+  return `<ul class="documentos">${documentos
+    .map(
+      (documento) => `
+        <li data-documento="${documento.id}">
+          <span>${escapar(descreverDocumento(documento))}</span>
+          <button type="button" class="botao-texto" data-acao="abrir-documento">Abrir</button>
+          <button type="button" class="botao-texto perigo" data-acao="apagar-documento">Apagar</button>
+        </li>`,
+    )
+    .join("")}</ul>`;
+}
+
+function blocoDePreparacao(candidatura, documentos) {
+  return `
+    <details class="preparacao" ${documentos.length ? "open" : ""}>
+      <summary><b>Preparação:</b> currículo para esta vaga e roteiro de entrevista</summary>
+      <div class="acoes">
+        <label class="idioma-do-documento">Idioma
+          <select name="idioma_do_documento" aria-label="Idioma do documento">
+            <option value="pt">Português</option>
+            <option value="en">Inglês</option>
+          </select>
+        </label>
+        <button type="button" class="botao secundario" data-acao="gerar" data-tipo="curriculo">Gerar currículo para esta vaga</button>
+        <button type="button" class="botao secundario" data-acao="gerar" data-tipo="entrevista">Gerar roteiro de entrevista</button>
+      </div>
+      ${listaDeDocumentos(documentos)}
+    </details>`;
+}
+
+function linhaDaCandidatura(candidatura, documentos) {
   const link = candidatura.url
     ? `<a href="${escapar(candidatura.url)}" target="_blank" rel="noopener">Abrir vaga</a>`
     : "";
+
+  // Vagas registradas fora do painel não têm a descrição coletada.
+  const campoDescricao = candidatura.entrega_id
+    ? ""
+    : `
+      <label>Descrição da vaga
+        <textarea name="descricao" rows="3" placeholder="Cole aqui o texto do anúncio. O currículo e o roteiro de entrevista usam esta descrição.">${escapar(candidatura.descricao ?? "")}</textarea>
+      </label>`;
 
   return `
     <form class="cartao candidatura" data-id="${candidatura.id}">
@@ -45,10 +97,12 @@ function linhaDaCandidatura(candidatura) {
       <label>Observações
         <textarea name="observacoes" rows="2" placeholder="Lacunas a estudar, contatos, impressões da entrevista...">${escapar(candidatura.observacoes ?? "")}</textarea>
       </label>
+      ${campoDescricao}
       <div class="acoes">
         <button type="submit" class="botao secundario">Salvar</button>
         <button type="button" class="botao-texto perigo" data-acao="apagar">Apagar</button>
       </div>
+      ${blocoDePreparacao(candidatura, documentos)}
     </form>`;
 }
 
@@ -59,6 +113,9 @@ const FORMULARIO_MANUAL = `
       <label>Cargo <input name="titulo" required placeholder="Ex.: Analista de atendimento"></label>
       <label>Empresa <input name="empresa"></label>
       <label>Link da vaga <input name="url" type="url" placeholder="https://"></label>
+      <label>Descrição da vaga
+        <textarea name="descricao" rows="3" placeholder="Cole o texto do anúncio (usado no currículo e no roteiro de entrevista)"></textarea>
+      </label>
       <label>Status <select name="status">${opcoesDeStatus("candidatei")}</select></label>
       <button type="submit" class="botao">Registrar</button>
     </form>
@@ -68,9 +125,16 @@ export async function mostrarCandidaturas(contexto, area) {
   area.innerHTML = '<p class="carregando">Carregando candidaturas...</p>';
 
   let candidaturas;
+  let documentos;
+  let restantes;
 
   try {
-    candidaturas = await carregarCandidaturas();
+    // Se os documentos não carregarem, o acompanhamento continua funcionando.
+    [candidaturas, documentos, restantes] = await Promise.all([
+      carregarCandidaturas(),
+      carregarDocumentos().catch(() => []),
+      documentosRestantesHoje(),
+    ]);
   } catch (erro) {
     area.innerHTML = `<p class="erro">${escapar(traduzirErro(erro))}</p>`;
     return;
@@ -82,11 +146,19 @@ export async function mostrarCandidaturas(contexto, area) {
     return `<span class="etiqueta">${status.rotulo}: ${total}</span>`;
   }).join(" ");
 
+  const documentosDa = (candidatura) =>
+    documentos.filter((documento) => documento.candidatura_id === candidatura.id);
+  const saldo =
+    restantes === null || restantes === undefined
+      ? ""
+      : `<p class="ajuda saldo-de-documentos">Documentos que você ainda pode gerar hoje: <b>${restantes}</b>.</p>`;
+
   area.innerHTML = `
     <div class="contagem-de-status">${contagem}</div>
+    ${saldo}
     ${FORMULARIO_MANUAL}
     <div class="lista-de-candidaturas">
-      ${candidaturas.map(linhaDaCandidatura).join("") || '<p class="vazio">Nenhuma candidatura registrada. Salve vagas pela aba Vagas do dia.</p>'}
+      ${candidaturas.map((candidatura) => linhaDaCandidatura(candidatura, documentosDa(candidatura))).join("") || '<p class="vazio">Nenhuma candidatura registrada. Salve vagas pela aba Vagas do dia.</p>'}
     </div>`;
 
   // Nova candidatura manual
@@ -113,7 +185,9 @@ export async function mostrarCandidaturas(contexto, area) {
   lista.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     const formulario = evento.target;
-    const dados = Object.fromEntries(new FormData(formulario));
+    const { idioma_do_documento: _idioma, ...dados } = Object.fromEntries(
+      new FormData(formulario),
+    );
 
     const { error } = await supabase
       .from("candidaturas")
@@ -126,11 +200,65 @@ export async function mostrarCandidaturas(contexto, area) {
     );
   });
 
-  // Apagar candidatura
+  // Preparação: gerar, abrir e apagar documentos
   lista.addEventListener("click", async (evento) => {
-    if (!evento.target.matches('[data-acao="apagar"]')) return;
+    const botao = evento.target.closest("[data-acao]");
+    if (!botao) return;
 
-    const formulario = evento.target.closest("form");
+    const formulario = botao.closest("form");
+    const acao = botao.dataset.acao;
+
+    if (acao === "gerar") {
+      const idioma = formulario.querySelector('[name="idioma_do_documento"]').value;
+      const textoOriginal = botao.textContent;
+      botao.disabled = true;
+      botao.textContent = "Gerando... (pode levar 1 minuto)";
+
+      try {
+        // Guarda antes a descrição colada, para o servidor usá-la.
+        const descricao = formulario.querySelector('[name="descricao"]');
+        if (descricao) {
+          const { error } = await supabase
+            .from("candidaturas")
+            .update({ descricao: descricao.value })
+            .eq("id", formulario.dataset.id);
+          if (error) throw error;
+        }
+
+        const documento = await gerarDocumento(formulario.dataset.id, botao.dataset.tipo, idioma);
+        avisar("Documento gerado. Revise cada linha antes de usar.", "sucesso");
+        await recarregar();
+        abrirDocumento(documento);
+      } catch (erro) {
+        avisar(traduzirErro(erro), "erro");
+        botao.disabled = false;
+        botao.textContent = textoOriginal;
+      }
+      return;
+    }
+
+    if (acao === "abrir-documento" || acao === "apagar-documento") {
+      const id = botao.closest("[data-documento]").dataset.documento;
+      const documento = documentos.find((item) => item.id === id);
+
+      if (acao === "abrir-documento") {
+        abrirDocumento(documento);
+        return;
+      }
+
+      try {
+        await apagarDocumento(id);
+        botao.closest("li").remove();
+        avisar("Documento apagado.", "sucesso");
+      } catch (erro) {
+        avisar(traduzirErro(erro), "erro");
+      }
+      return;
+    }
+
+    if (acao !== "apagar") return;
+
+    // Apagar candidatura
     if (!window.confirm("Apagar esta candidatura do acompanhamento?")) return;
 
     const { error } = await supabase

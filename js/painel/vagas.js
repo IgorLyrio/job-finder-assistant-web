@@ -9,6 +9,7 @@
 
 import { avisar, escapar, supabase, traduzirErro } from "../cliente.js";
 import { montarLinksDeBusca } from "../../supabase/functions/_compartilhado/links-de-busca.js";
+import { abrirDocumento, gerarDocumento } from "./documentos.js";
 import { carregarFamilias } from "./familias.js";
 
 const NOMES_DAS_FONTES = {
@@ -21,7 +22,7 @@ const NOMES_DAS_FONTES = {
 /* ---------- Banco ---------- */
 
 async function carregarDados(usuarioId) {
-  const [familias, restantes, entregas] = await Promise.all([
+  const [familias, restantes, entregas, candidaturas] = await Promise.all([
     carregarFamilias(usuarioId),
     supabase.rpc("envios_restantes_hoje"),
     supabase
@@ -29,12 +30,21 @@ async function carregarDados(usuarioId) {
       .select("*, vaga:vagas(*)")
       .order("entregue_em", { ascending: false })
       .limit(150),
+    supabase.from("candidaturas").select("id, entrega_id"),
   ]);
 
   if (restantes.error) throw restantes.error;
   if (entregas.error) throw entregas.error;
+  if (candidaturas.error) throw candidaturas.error;
 
-  return { familias, restantes: restantes.data, entregas: entregas.data };
+  // Vaga já salva em candidaturas: entrega_id → id da candidatura.
+  const salvas = new Map(
+    candidaturas.data
+      .filter((candidatura) => candidatura.entrega_id)
+      .map((candidatura) => [candidatura.entrega_id, candidatura.id]),
+  );
+
+  return { familias, restantes: restantes.data, entregas: entregas.data, salvas };
 }
 
 async function buscarAgora() {
@@ -50,16 +60,21 @@ async function buscarAgora() {
 }
 
 async function salvarCandidatura(usuarioId, entrega) {
-  const { error } = await supabase.from("candidaturas").insert({
-    usuario_id: usuarioId,
-    entrega_id: entrega.id,
-    titulo: entrega.vaga.titulo,
-    empresa: entrega.vaga.empresa,
-    url: entrega.vaga.url,
-    status: "salva",
-  });
+  const { data, error } = await supabase
+    .from("candidaturas")
+    .insert({
+      usuario_id: usuarioId,
+      entrega_id: entrega.id,
+      titulo: entrega.vaga.titulo,
+      empresa: entrega.vaga.empresa,
+      url: entrega.vaga.url,
+      status: "salva",
+    })
+    .select("id")
+    .single();
 
   if (error) throw error;
+  return data.id;
 }
 
 /* ---------- Partes da tela ---------- */
@@ -75,7 +90,7 @@ function listaDeCoberturas(itens) {
     .join(", ");
 }
 
-function cartaoDaVaga(entrega) {
+function cartaoDaVaga(entrega, salva) {
   const { vaga } = entrega;
   const metodo = entrega.metodo === "ia" ? "Revisão com IA" : "Palavras-chave (sem IA)";
   const classeDaNota =
@@ -115,7 +130,8 @@ function cartaoDaVaga(entrega) {
 
       <div class="acoes">
         <a class="botao" href="${escapar(vaga.url)}" target="_blank" rel="noopener">Abrir vaga e me candidatar</a>
-        <button type="button" class="botao secundario" data-acao="salvar">Salvar em candidaturas</button>
+        <button type="button" class="botao secundario" data-acao="curriculo">Gerar currículo para esta vaga</button>
+        <button type="button" class="botao secundario" data-acao="salvar" ${salva ? "disabled" : ""}>${salva ? "Salva em candidaturas" : "Salvar em candidaturas"}</button>
       </div>
     </article>`;
 }
@@ -201,29 +217,61 @@ export async function mostrarVagas(contexto, area) {
         <span class="contador">${textoDoContador(familia, contagem)}</span>
       </div>
       ${blocoDeLinks(familia)}
-      ${entregas.map(cartaoDaVaga).join("") || '<p class="vazio">Nenhuma vaga entregue ainda nesta família.</p>'}`;
+      ${entregas.map((entrega) => cartaoDaVaga(entrega, dados.salvas.has(entrega.id))).join("") || '<p class="vazio">Nenhuma vaga entregue ainda nesta família.</p>'}`;
 
     lista.appendChild(secao);
   }
 
-  // Salvar vaga nas candidaturas
+  // Garante a candidatura da vaga (cria como "salva" na primeira vez).
+  async function candidaturaDa(entrega) {
+    if (!dados.salvas.has(entrega.id)) {
+      dados.salvas.set(entrega.id, await salvarCandidatura(contexto.usuario.id, entrega));
+      const salvar = lista.querySelector(`[data-entrega="${entrega.id}"] [data-acao="salvar"]`);
+      if (salvar) {
+        salvar.disabled = true;
+        salvar.textContent = "Salva em candidaturas";
+      }
+    }
+    return dados.salvas.get(entrega.id);
+  }
+
+  // Salvar vaga nas candidaturas e gerar o currículo adaptado
   lista.addEventListener("click", async (evento) => {
-    const botao = evento.target.closest('[data-acao="salvar"]');
+    const botao = evento.target.closest('[data-acao="salvar"], [data-acao="curriculo"]');
     if (!botao) return;
 
     const id = botao.closest("[data-entrega]").dataset.entrega;
     const entrega = dados.entregas.find((item) => item.id === id);
 
+    if (botao.dataset.acao === "salvar") {
+      try {
+        await candidaturaDa(entrega);
+        avisar(
+          "Vaga salva. Atualize o status em Candidaturas quando se candidatar.",
+          "sucesso",
+        );
+      } catch (erro) {
+        avisar(traduzirErro(erro), "erro");
+      }
+      return;
+    }
+
+    const textoOriginal = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = "Gerando currículo... (pode levar 1 minuto)";
+
     try {
-      await salvarCandidatura(contexto.usuario.id, entrega);
-      botao.disabled = true;
-      botao.textContent = "Salva em candidaturas";
+      const documento = await gerarDocumento(await candidaturaDa(entrega), "curriculo", "pt");
       avisar(
-        "Vaga salva. Atualize o status em Candidaturas quando se candidatar.",
+        "Currículo gerado e guardado em Candidaturas. Lá você também gera em inglês e o roteiro de entrevista.",
         "sucesso",
       );
+      abrirDocumento(documento);
     } catch (erro) {
       avisar(traduzirErro(erro), "erro");
+    } finally {
+      botao.disabled = false;
+      botao.textContent = textoOriginal;
     }
   });
 

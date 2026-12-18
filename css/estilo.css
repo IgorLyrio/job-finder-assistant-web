@@ -1099,6 +1099,207 @@ input[type="range"] {
    9. Telas pequenas
    ========================================================= */
 
+/* =========================================================
+   Preparação da candidatura: currículo adaptado e roteiro de entrevista
+   ========================================================= */
+
+.preparacao {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--linha);
+}
+
+.preparacao summary {
+  cursor: pointer;
+}
+
+.preparacao .acoes {
+  align-items: flex-end;
+  margin: 12px 0;
+}
+
+.idioma-do-documento {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.documentos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.documentos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.documentos li span {
+  flex: 1;
+}
+
+.saldo-de-documentos {
+  margin: 8px 0 16px;
+}
+
+.janela-do-documento {
+  width: min(900px, 96vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.janela-do-documento::backdrop {
+  background: rgba(28, 27, 25, 0.55);
+}
+
+.barra-da-janela {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--cartao);
+  border-bottom: 1px solid var(--linha);
+}
+
+.observacoes-do-documento {
+  margin: 16px 20px 0;
+}
+
+.observacoes-do-documento ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.folha {
+  margin: 20px;
+  padding: 36px 40px;
+  background: #fff;
+  border: 1px solid var(--linha);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.folha header {
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--tinta);
+  padding-bottom: 8px;
+}
+
+.folha h2 {
+  margin: 0;
+  font-family: var(--serifada);
+  font-size: 1.7rem;
+}
+
+.folha h3 {
+  margin: 16px 0 6px;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--destaque);
+}
+
+.folha h4 {
+  margin: 14px 0 4px;
+}
+
+.folha p,
+.folha ul {
+  margin: 4px 0;
+}
+
+.folha ul {
+  padding-left: 20px;
+}
+
+.titulo-profissional {
+  font-weight: 600;
+  color: var(--suave);
+}
+
+.contatos {
+  font-size: 0.85rem;
+}
+
+.linha-do-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.linha-do-item .periodo {
+  white-space: nowrap;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.item-do-curriculo {
+  margin-bottom: 8px;
+}
+
+.folha blockquote {
+  margin: 6px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--destaque);
+  background: var(--destaque-claro);
+}
+
+.pergunta-da-entrevista {
+  break-inside: avoid;
+}
+
+.pergunta-da-entrevista .roteiro {
+  padding-left: 12px;
+  border-left: 2px solid var(--linha);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body.imprimindo-documento > *:not(.janela-do-documento) {
+    display: none !important;
+  }
+
+  body.imprimindo-documento .janela-do-documento {
+    position: static;
+    display: block;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    background: #fff;
+  }
+
+  body.imprimindo-documento .barra-da-janela,
+  body.imprimindo-documento .observacoes-do-documento {
+    display: none;
+  }
+
+  body.imprimindo-documento .folha {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
 @media (max-width: 800px) {
   .estrutura-do-painel {
     grid-template-columns: 1fr;
@@ -1174,5 +1375,15 @@ input[type="range"] {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .folha {
+    margin: 12px 8px;
+    padding: 20px 16px;
+  }
+
+  .linha-do-item {
+    flex-direction: column;
+    gap: 0;
   }
 }

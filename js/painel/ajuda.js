@@ -47,6 +47,7 @@ export const PASSOS = [
     instrucoes: [
       "Todo dia pela manhã o sistema busca vagas recentes e envia por e-mail as mais compatíveis, até o total do seu plano, dividido entre as famílias ativas.",
       "Cada vaga mostra a cobertura forte, a parcial e as lacunas, e diz se a revisão foi feita com IA ou por palavras-chave.",
+      "Gostou de uma vaga? Clique em \"Gerar currículo para esta vaga\": a vaga vai para Candidaturas com um currículo adaptado, feito só com os fatos do seu perfil.",
       "A candidatura é sua: abra o link da vaga e candidate-se no site da empresa. Use também os links de busca prontos para LinkedIn, InfoJobs e outros sites.",
     ],
   },
@@ -57,6 +58,8 @@ export const PASSOS = [
     instrucoes: [
       "Salve aqui as vagas em que você se candidatou e atualize o status a cada etapa.",
       "Anote o próximo passo de cada uma, para não perder prazos de testes e entrevistas.",
+      "Em \"Preparação\", gere para cada vaga o currículo adaptado (em português ou inglês) e o roteiro de entrevista: apresentação, perguntas prováveis com respostas no formato STAR, como falar das lacunas e perguntas para fazer. Revise cada linha antes de usar.",
+      "Vagas registradas fora do painel: cole a descrição do anúncio, para o currículo e o roteiro saírem mais precisos.",
       "Ao fim de cada processo, pergunte-se: o que aprendi com esta vaga que muda a próxima busca?",
     ],
   },
